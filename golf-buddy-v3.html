@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>임&임LOVE 골프 그리고 부추삼겹살</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #2D6A4F;
+  --green-light: #40916C;
+  --green-pale: #D8F3DC;
+  --green-mid: #95D5B2;
+  --gold: #B7941D;
+  --gold-light: #F4D06F;
+  --pink: #FF6B9D;
+  --pink-light: #FFE0EE;
+  --bg: #F7F9F7;
+  --card: #FFFFFF;
+  --text: #1A2E1A;
+  --text-muted: #6B7F6B;
+  --border: #E0EBE0;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 2px 16px rgba(45,106,79,0.08);
+  --danger: #E53E3E;
+  --danger-light: #FFF5F5;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+/* ── LOGIN ── */
+#login-screen {
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 32px 24px;
+  background: linear-gradient(160deg, #1B4332 0%, #2D6A4F 50%, #40916C 100%);
+  position: relative; overflow: hidden;
+}
+#login-screen::before {
+  content: '⛳'; font-size: 180px; position: absolute; top: -30px; right: -30px; opacity: 0.06; line-height: 1;
+}
+#login-screen::after {
+  content: '🥬'; font-size: 140px; position: absolute; bottom: -20px; left: -20px; opacity: 0.06; line-height: 1;
+}
+.login-logo { text-align: center; margin-bottom: 36px; }
+.logo-emblem {
+  width: 90px; height: 90px; border-radius: 50%;
+  background: white;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  font-size: 44px; line-height: 1;
+  position: relative;
+}
+.logo-emblem .heart-badge {
+  position: absolute; bottom: -4px; right: -4px;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--pink); color: white; font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid white;
+}
+.login-title { font-family: 'Gaegu', cursive; font-size: 22px; color: white; line-height: 1.4; }
+.login-title .highlight { color: var(--gold-light); }
+.login-title .sub { font-size: 14px; opacity: 0.75; margin-top: 4px; display: block; }
+.login-card {
+  background: white; border-radius: 24px; padding: 28px 24px;
+  width: 100%; max-width: 360px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.2);
+}
+.login-card h2 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.login-card p { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5; }
+.pin-input {
+  width: 100%; padding: 16px; border: 2px solid var(--border);
+  border-radius: var(--radius-sm); font-size: 20px; font-weight: 700;
+  text-align: center; letter-spacing: 4px; font-family: inherit;
+  outline: none; transition: border-color 0.2s; margin-bottom: 14px;
+}
+.pin-input:focus { border-color: var(--green-light); }
+.login-error { color: var(--danger); font-size: 13px; text-align: center; margin-bottom: 12px; min-height: 18px; }
+.login-hint { text-align: center; font-size: 12px; color: var(--text-muted); margin-top: 14px; line-height: 1.5; }
+
+/* ── APP SHELL ── */
+#app { display: none; }
+.page { display: none; padding: 0 0 80px; min-height: 100vh; }
+.page.active { display: block; }
+
+/* ── HEADER ── */
+.page-header {
+  padding: 48px 20px 20px;
+  background: linear-gradient(135deg, #1B4332 0%, #2D6A4F 100%);
+  color: white;
+}
+.header-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.header-logo-sm {
+  width: 36px; height: 36px; border-radius: 50%; background: white;
+  display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+}
+.header-club-name { font-family: 'Gaegu', cursive; font-size: 14px; color: rgba(255,255,255,0.85); line-height: 1.3; }
+.header-club-name .admin-badge {
+  display: inline-block; background: var(--gold); color: white;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 10px; margin-left: 6px; vertical-align: middle;
+}
+.page-header h1 { font-size: 24px; font-weight: 900; }
+.page-header p { font-size: 13px; opacity: 0.75; margin-top: 4px; }
+
+/* ── NAV ── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--card); border-top: 1px solid var(--border);
+  display: flex; z-index: 100; padding-bottom: env(safe-area-inset-bottom);
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  padding: 10px 0 8px; gap: 3px; cursor: pointer; transition: color 0.2s;
+  color: var(--text-muted); font-size: 10px; font-weight: 500; border: none; background: none;
+}
+.nav-item.active { color: var(--green); }
+.nav-item svg { width: 22px; height: 22px; }
+.nav-item.admin-only { display: none; }
+.is-admin .nav-item.admin-only { display: flex; }
+
+/* ── CARDS ── */
+.card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); margin: 12px 16px; overflow: hidden; }
+.card-header { padding: 14px 16px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.card-header h2 { font-size: 15px; font-weight: 700; }
+.card-body { padding: 16px; }
+
+/* ── BUTTONS ── */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 20px; border-radius: var(--radius-sm); font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; border: none; transition: all 0.18s; }
+.btn-primary { background: var(--green); color: white; width: 100%; }
+.btn-primary:active { background: var(--green-light); transform: scale(0.98); }
+.btn-outline { background: transparent; color: var(--green); border: 1.5px solid var(--green); }
+.btn-danger { background: transparent; color: var(--danger); border: 1.5px solid var(--danger); }
+.btn-danger:active { background: var(--danger-light); }
+.btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+.btn-icon { width: 32px; height: 32px; border-radius: 8px; padding: 0; border: 1px solid var(--border); background: white; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.btn-icon:active { background: var(--bg); }
+.btn-icon svg { width: 15px; height: 15px; }
+
+/* ── FORM ── */
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; display: block; letter-spacing: 0.5px; text-transform: uppercase; }
+.form-input { width: 100%; padding: 11px 13px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; font-size: 15px; color: var(--text); background: var(--bg); transition: border-color 0.2s; outline: none; }
+.form-input:focus { border-color: var(--green-light); background: white; }
+textarea.form-input { resize: vertical; min-height: 80px; }
+
+/* ── BADGE ── */
+.badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+.badge-green { background: var(--green-pale); color: var(--green); }
+.badge-gold { background: #FFF3CD; color: var(--gold); }
+.badge-pink { background: var(--pink-light); color: var(--pink); }
+.badge-admin { background: var(--gold); color: white; }
+
+/* ── NOTICE ── */
+.notice-item { padding: 14px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+.notice-item:last-child { border-bottom: none; }
+.notice-item .notice-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.notice-item .notice-meta { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.notice-item .notice-preview { font-size: 13px; color: var(--text-muted); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.notice-new { background: var(--pink); color: white; font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 700; }
+
+/* ── ROUND LIST ── */
+.round-item { padding: 14px 0; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 12px; }
+.round-item:last-child { border-bottom: none; }
+.round-date-box { background: var(--green); color: white; border-radius: 10px; padding: 6px 10px; text-align: center; min-width: 46px; flex-shrink: 0; }
+.round-date-box .day { font-size: 18px; font-weight: 700; line-height: 1; }
+.round-date-box .month { font-size: 10px; opacity: 0.8; margin-top: 2px; }
+.round-info h3 { font-size: 14px; font-weight: 700; }
+.round-info p { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+.round-score { margin-left: auto; text-align: right; flex-shrink: 0; }
+.round-score .score-num { font-size: 20px; font-weight: 700; color: var(--green); }
+.round-score .score-label { font-size: 10px; color: var(--text-muted); }
+.item-actions { display: flex; gap: 6px; align-items: center; }
+
+/* ── COMPANION ── */
+.companion-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.companion-chip { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 40px; cursor: pointer; transition: all 0.18s; background: white; font-size: 13px; font-weight: 500; }
+.companion-chip.selected { border-color: var(--green); background: var(--green-pale); color: var(--green); }
+.companion-chip .chip-avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--green-mid); color: var(--green); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+.companion-chip.selected .chip-avatar { background: var(--green); color: white; }
+.companion-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.companion-row:last-child { border-bottom: none; }
+.avatar-lg { width: 42px; height: 42px; border-radius: 50%; background: var(--green-mid); color: var(--green); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; flex-shrink: 0; }
+.companion-row .info h3 { font-size: 14px; font-weight: 700; }
+.companion-row .info p { font-size: 12px; color: var(--text-muted); }
+.score-pill { background: var(--green-pale); color: var(--green); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+
+/* ── TEAM RESULT ── */
+.team-card { background: linear-gradient(135deg, var(--green) 0%, var(--green-light) 100%); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; color: white; }
+.team-card h3 { font-size: 13px; opacity: 0.85; margin-bottom: 10px; }
+.team-members { display: flex; flex-wrap: wrap; gap: 8px; }
+.team-member { background: rgba(255,255,255,0.2); border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 500; }
+
+/* ── CHAT ── */
+.chat-messages { padding: 16px; display: flex; flex-direction: column; gap: 12px; min-height: 300px; }
+.msg { max-width: 82%; }
+.msg.user { align-self: flex-end; }
+.msg.bot { align-self: flex-start; }
+.msg-bubble { padding: 10px 14px; border-radius: 18px; font-size: 14px; line-height: 1.5; }
+.msg.user .msg-bubble { background: var(--green); color: white; border-bottom-right-radius: 4px; }
+.msg.bot .msg-bubble { background: white; border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+.msg-time { font-size: 10px; color: var(--text-muted); margin-top: 4px; text-align: right; }
+.msg.bot .msg-time { text-align: left; }
+.chat-input-bar { position: sticky; bottom: 60px; background: white; border-top: 1px solid var(--border); padding: 10px 16px; display: flex; gap: 8px; }
+.chat-input-bar input { flex: 1; border: 1.5px solid var(--border); border-radius: 22px; padding: 10px 16px; font-family: inherit; font-size: 14px; outline: none; }
+.chat-input-bar input:focus { border-color: var(--green-light); }
+.chat-send-btn { width: 42px; height: 42px; border-radius: 50%; background: var(--green); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+/* ── MODAL ── */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 200; display: none; align-items: flex-end; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: white; border-radius: 24px 24px 0 0; width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; padding: 20px 20px calc(24px + env(safe-area-inset-bottom)); }
+.modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 20px; }
+.modal h2 { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+.modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+.modal-actions .btn { flex: 1; }
+
+/* ── SCORE INPUT ── */
+.score-input-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.score-input-row:last-child { border-bottom: none; }
+.score-input-row .name { flex: 1; font-size: 14px; font-weight: 500; }
+.score-input-row input[type=number] { width: 70px; padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 15px; font-weight: 700; text-align: center; font-family: inherit; outline: none; }
+.score-input-row input[type=number]:focus { border-color: var(--green); }
+
+/* ── MISC ── */
+.section-title { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; padding: 18px 20px 8px; }
+.empty-state { text-align: center; padding: 36px 20px; color: var(--text-muted); font-size: 14px; }
+.empty-state .icon { font-size: 36px; margin-bottom: 10px; }
+.loading-spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.4); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); display: inline-block; animation: bounce 1.2s infinite; margin: 0 2px; }
+.typing span:nth-child(2) { animation-delay: 0.2s; }
+.typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-6px)} }
+.viewer-notice { background: var(--pink-light); border: 1px solid var(--pink); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #C0416E; margin: 0 16px 4px; }
+.danger-zone { border: 1.5px solid #FEB2B2; border-radius: var(--radius-sm); padding: 14px; margin-top: 12px; }
+.danger-zone h3 { font-size: 13px; color: var(--danger); margin-bottom: 10px; font-weight: 700; }
+.confirm-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 300; display: none; align-items: center; justify-content: center; padding: 24px; }
+.confirm-overlay.open { display: flex; }
+.confirm-box { background: white; border-radius: 20px; padding: 24px; width: 100%; max-width: 320px; text-align: center; }
+.confirm-box h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+.confirm-box p { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5; }
+.confirm-box .actions { display: flex; gap: 10px; }
+.confirm-box .actions .btn { flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════ LOGIN ════════════════════ -->
+<div id="login-screen">
+  <div class="login-logo">
+    <div class="logo-emblem">
+      ⛳
+      <div class="heart-badge">♥</div>
+    </div>
+    <div class="login-title">
+      <span class="highlight">임&amp;임LOVE</span><br>
+      골프 그리고 부추삼겹살
+      <span class="sub">🥬 함께라서 더 맛있는 라운딩 🥬</span>
+    </div>
+  </div>
+  <div class="login-card">
+    <h2>반갑습니다! 🏌️</h2>
+    <p>등록된 전화번호 뒷자리를 입력하거나<br>관리자 코드를 입력해주세요</p>
+    <input type="password" class="pin-input" id="pin-input" placeholder="••••" maxlength="20" inputmode="numeric" onkeydown="if(event.key==='Enter')doLogin()">
+    <div class="login-error" id="login-error"></div>
+    <button class="btn btn-primary" onclick="doLogin()">입장하기</button>
+    <div class="login-hint">전화번호 뒷 4자리 입력 → 뷰어 입장<br>관리자 코드 입력 → 전체 관리 가능</div>
+  </div>
+</div>
+
+<!-- ════════════════════ APP ════════════════════ -->
+<div id="app">
+
+<!-- ── PAGE: HOME ── -->
+<div class="page active" id="page-home">
+  <div class="page-header">
+    <div class="header-top">
+      <div class="header-logo-sm">⛳</div>
+      <div class="header-club-name">
+        임&amp;임LOVE 골프 그리고 부추삼겹살
+        <span class="admin-badge" id="header-admin-badge" style="display:none;">관리자</span>
+      </div>
+    </div>
+    <h1>안녕하세요! 👋</h1>
+    <p id="home-welcome-msg">오늘도 즐거운 라운딩 되세요 ⛳</p>
+  </div>
+
+  <div id="viewer-notice-home" class="viewer-notice" style="margin-top:12px; display:none;">
+    👀 뷰어 모드입니다. 기록 조회만 가능해요.
+  </div>
+
+  <!-- Quick actions (admin only) -->
+  <div id="home-quick-actions" style="display:none; padding:12px 16px 0; display:none;">
+    <div style="display:flex; gap:10px;">
+      <div style="background:var(--green);border-radius:14px;padding:14px 16px;flex:1;cursor:pointer;color:white;" onclick="openModal('modal-add-round')">
+        <div style="font-size:20px;margin-bottom:4px;">📝</div>
+        <div style="font-size:13px;font-weight:700;">라운딩 기록</div>
+        <div style="font-size:11px;opacity:0.75;">결과 저장하기</div>
+      </div>
+      <div style="background:var(--green-light);border-radius:14px;padding:14px 16px;flex:1;cursor:pointer;color:white;" onclick="showPage('page-plan')">
+        <div style="font-size:20px;margin-bottom:4px;">📅</div>
+        <div style="font-size:13px;font-weight:700;">다음 라운딩</div>
+        <div style="font-size:11px;opacity:0.75;">팀 구성하기</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notices -->
+  <div class="section-title">📢 공지사항</div>
+  <div class="card">
+    <div class="card-body" id="home-notices-list">
+      <div class="empty-state"><div class="icon">📢</div>공지사항이 없어요</div>
+    </div>
+  </div>
+
+  <!-- Recent rounds -->
+  <div class="section-title">최근 라운딩</div>
+  <div class="card">
+    <div class="card-body" id="recent-rounds-list">
+      <div class="empty-state"><div class="icon">🏌️</div>아직 기록된 라운딩이 없어요</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PAGE: NOTICE ── -->
+<div class="page" id="page-notice">
+  <div class="page-header">
+    <div class="header-top">
+      <div class="header-logo-sm">⛳</div>
+      <div class="header-club-name">임&amp;임LOVE 골프 그리고 부추삼겹살</div>
+    </div>
+    <h1>공지사항 📢</h1>
+  </div>
+  <div id="notice-admin-btn" style="display:none; padding:12px 16px 0;">
+    <button class="btn btn-primary" onclick="openModal('modal-add-notice')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px;"><path d="M12 5v14M5 12h14"/></svg>
+      공지 작성
+    </button>
+  </div>
+  <div class="card" style="margin-top:12px;">
+    <div class="card-body" id="all-notices-list">
+      <div class="empty-state"><div class="icon">📢</div>공지사항이 없어요</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PAGE: HISTORY ── -->
+<div class="page" id="page-history">
+  <div class="page-header">
+    <div class="header-top">
+      <div class="header-logo-sm">⛳</div>
+      <div class="header-club-name">임&amp;임LOVE 골프 그리고 부추삼겹살</div>
+    </div>
+    <h1>라운딩 기록 🏌️</h1>
+    <p>함께한 모든 라운딩 히스토리</p>
+  </div>
+  <div id="history-admin-btn" style="display:none; padding:12px 16px 0;">
+    <button class="btn btn-primary" onclick="openModal('modal-add-round')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px;"><path d="M12 5v14M5 12h14"/></svg>
+      새 라운딩 기록
+    </button>
+  </div>
+  <div class="card" style="margin-top:12px;">
+    <div class="card-body" id="all-rounds-list">
+      <div class="empty-state"><div class="icon">🏌️</div>아직 기록이 없어요</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PAGE: PLAN ── -->
+<div class="page" id="page-plan">
+  <div class="page-header">
+    <div class="header-top">
+      <div class="header-logo-sm">⛳</div>
+      <div class="header-club-name">임&amp;임LOVE 골프 그리고 부추삼겹살</div>
+    </div>
+    <h1>다음 라운딩 계획 📅</h1>
+    <p>동반자 선택 후 팀을 구성해요</p>
+  </div>
+  <div class="card" style="margin-top:12px;">
+    <div class="card-header"><h2>📅 라운딩 정보</h2></div>
+    <div class="card-body">
+      <div class="form-group"><label class="form-label">날짜</label><input type="date" class="form-input" id="plan-date"></div>
+      <div class="form-group" style="margin-bottom:0;"><label class="form-label">골프장</label><input type="text" class="form-input" id="plan-course" placeholder="골프장 이름 입력"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <h2>👥 동반자 선택</h2>
+      <span class="badge badge-green" id="selected-count">0명 선택</span>
+    </div>
+    <div class="card-body">
+      <div class="companion-grid" id="plan-companions-grid">
+        <div style="color:var(--text-muted);font-size:13px;">먼저 동반자를 등록해주세요</div>
+      </div>
+    </div>
+  </div>
+  <div style="padding:0 16px 16px;">
+    <button class="btn btn-primary" onclick="openTeamOptions()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:17px;height:17px;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      최적 팀 구성하기
+    </button>
+  </div>
+  <div id="team-result" style="display:none; padding:0 16px 16px;">
+    <div class="section-title" style="padding:0 0 12px;">🏆 <span id="team-result-label">추천 팀 구성</span></div>
+    <div id="team-cards-container"></div>
+    <button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="savePlan()">이 계획으로 저장</button>
+  </div>
+</div>
+
+<!-- ── PAGE: COMPANIONS ── -->
+<div class="page" id="page-companions">
+  <div class="page-header">
+    <div class="header-top">
+      <div class="header-logo-sm">⛳</div>
+      <div class="header-club-name">임&amp;임LOVE 골프 그리고 부추삼겹살</div>
+    </div>
+    <h1>동반자 관리 👥</h1>
+    <p>함께 라운딩하는 멤버들</p>
+  </div>
+  <div id="companions-admin-btn" style="display:none; padding:12px 16px 0;">
+    <button class="btn btn-primary" onclick="openModal('modal-add-companion')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px;"><path d="M12 5v14M5 12h14"/></svg>
+      새 동반자 추가
+    </button>
+  </div>
+  <div class="card" style="margin-top:12px;">
+    <div class="card-body" id="companions-list">
+      <div class="empty-state"><div class="icon">👥</div>등록된 동반자가 없어요</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PAGE: CHAT ── -->
+<div class="page" id="page-chat">
+  <div class="page-header">
+    <div class="header-top">
+      <div class="header-logo-sm">⛳</div>
+      <div class="header-club-name">임&amp;임LOVE 골프 그리고 부추삼겹살</div>
+    </div>
+    <h1>AI 골프 상담 🤖</h1>
+    <p>AI와 골프 이야기 나눠요</p>
+  </div>
+  <div class="chat-messages" id="chat-messages">
+    <div class="msg bot">
+      <div class="msg-bubble">안녕하세요! ⛳ 임&amp;임LOVE 골프 모임 AI 상담사예요.<br>골프 규칙, 스코어 분석, 코스 추천, 스윙 팁 뭐든 물어보세요!</div>
+      <div class="msg-time">지금</div>
+    </div>
+  </div>
+  <div class="chat-input-bar">
+    <input type="text" id="chat-input" placeholder="메시지를 입력하세요..." onkeydown="if(event.key==='Enter')sendChat()">
+    <button class="chat-send-btn" onclick="sendChat()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" style="width:17px;height:17px;"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ════════ BOTTOM NAV ════════ -->
+<nav class="bottom-nav" id="bottom-nav">
+  <button class="nav-item active" onclick="showPage('page-home')" id="nav-home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>홈
+  </button>
+  <button class="nav-item" onclick="showPage('page-notice')" id="nav-notice">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>공지
+  </button>
+  <button class="nav-item" onclick="showPage('page-history')" id="nav-history">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>기록
+  </button>
+  <button class="nav-item" onclick="showPage('page-plan')" id="nav-plan">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>계획
+  </button>
+  <button class="nav-item" onclick="showPage('page-companions')" id="nav-companions">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>동반자
+  </button>
+  <button class="nav-item" onclick="showPage('page-chat')" id="nav-chat">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>AI상담
+  </button>
+</nav>
+
+</div><!-- end #app -->
+
+<!-- ════════════════════ MODALS ════════════════════ -->
+
+<!-- ADD/EDIT COMPANION -->
+<div class="modal-overlay" id="modal-add-companion">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 id="companion-modal-title">새 동반자 추가</h2>
+    <input type="hidden" id="edit-companion-id">
+    <div class="form-group"><label class="form-label">이름</label><input type="text" class="form-input" id="new-companion-name" placeholder="홍길동"></div>
+    <div class="form-group"><label class="form-label">전화번호 뒤 4자리</label><input type="text" class="form-input" id="new-companion-phone" placeholder="1234" maxlength="4" inputmode="numeric"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-companion')">취소</button>
+      <button class="btn btn-primary" onclick="saveCompanion()">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT ROUND -->
+<div class="modal-overlay" id="modal-add-round">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 id="round-modal-title">라운딩 기록 추가</h2>
+    <input type="hidden" id="edit-round-id">
+    <div class="form-group"><label class="form-label">라운딩 날짜</label><input type="date" class="form-input" id="round-date"></div>
+    <div class="form-group"><label class="form-label">골프장 이름</label><input type="text" class="form-input" id="round-course" placeholder="예: 파인크리크 골프장"></div>
+    <div class="form-group"><label class="form-label">메모 (선택)</label><input type="text" class="form-input" id="round-memo" placeholder="예: 날씨 맑음, 컨디션 좋음"></div>
+    <div style="margin-bottom:12px;">
+      <div class="form-label" style="margin-bottom:10px;">동반자 선택 및 스코어 입력</div>
+      <div id="round-companions-select"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-round')">취소</button>
+      <button class="btn btn-primary" onclick="saveRound()" id="save-round-btn">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT NOTICE -->
+<div class="modal-overlay" id="modal-add-notice">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 id="notice-modal-title">공지 작성</h2>
+    <input type="hidden" id="edit-notice-id">
+    <div class="form-group"><label class="form-label">제목</label><input type="text" class="form-input" id="notice-title-input" placeholder="공지 제목을 입력하세요"></div>
+    <div class="form-group"><label class="form-label">내용</label><textarea class="form-input" id="notice-content-input" placeholder="내용을 입력하세요" rows="5"></textarea></div>
+    <div class="form-group">
+      <label class="form-label">중요 공지</label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;">
+        <input type="checkbox" id="notice-important" style="width:18px;height:18px;accent-color:var(--pink);">
+        중요 공지로 표시 (NEW 배지)
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-notice')">취소</button>
+      <button class="btn btn-primary" onclick="saveNotice()">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ROUND DETAIL -->
+<div class="modal-overlay" id="modal-round-detail">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div id="round-detail-content"></div>
+    <div class="modal-actions" style="margin-top:16px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-round-detail')">닫기</button>
+      <button class="btn btn-primary admin-feature" id="detail-edit-btn" style="display:none;" onclick="editRoundFromDetail()">수정</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTICE DETAIL -->
+<div class="modal-overlay" id="modal-notice-detail">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div id="notice-detail-content"></div>
+    <div class="modal-actions" style="margin-top:16px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-notice-detail')">닫기</button>
+      <button class="btn btn-primary admin-feature" id="notice-detail-edit-btn" style="display:none;" onclick="editNoticeFromDetail()">수정</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <h3 id="confirm-title">정말 삭제할까요?</h3>
+    <p id="confirm-msg">이 작업은 되돌릴 수 없어요.</p>
+    <div class="actions">
+      <button class="btn btn-outline" onclick="closeConfirm()">취소</button>
+      <button class="btn btn-danger" id="confirm-ok-btn">삭제</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════ CONFIG ═══════
+const SUPABASE_URL = 'https://cbqgmoxrhdnvnpsddvox.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_8tE85ERJUZnxggIZBMB70w_il908JeD';
+const GEMINI_KEY   = 'AIzaSyDeUaFYnK5MHtW4cEs1MuVKxg0csR4NipE';
+const ADMIN_CODE   = '123456789';
+
+// ═══════ STATE ═══════
+let isAdmin = false;
+let currentUser = null; // { name, id } or { admin: true }
+let companions = [], rounds = [], roundCompanions = [], notices = [];
+let selectedPlanCompanions = new Set();
+let chatHistory = [];
+let currentDetailRoundId = null;
+let currentDetailNoticeId = null;
+
+// ═══════ SUPABASE ═══════
+async function sb(method, table, data = null, query = '') {
+  const url = `${SUPABASE_URL}/rest/v1/${table}${query}`;
+  const h = {
+    'apikey': SUPABASE_KEY,
+    'Authorization': `Bearer ${SUPABASE_KEY}`,
+    'Content-Type': 'application/json',
+    'Prefer': 'return=representation'
+  };
+  const res = await fetch(url, { method, headers: h, body: data ? JSON.stringify(data) : null });
+  if (!res.ok) throw new Error(await res.text());
+  const t = await res.text();
+  return t ? JSON.parse(t) : [];
+}
+
+// ═══════ LOGIN ═══════
+async function doLogin() {
+  const pin = document.getElementById('pin-input').value.trim();
+  const errEl = document.getElementById('login-error');
+  errEl.textContent = '';
+  if (!pin) { errEl.textContent = '코드를 입력해주세요'; return; }
+
+  if (pin === ADMIN_CODE) {
+    isAdmin = true;
+    currentUser = { admin: true, name: '관리자' };
+    enterApp();
+    return;
+  }
+
+  // Check companions phone
+  try {
+    const matches = await sb('GET', 'companions', null, `?phone_last4=eq.${pin}&select=id,name`);
+    if (matches.length > 0) {
+      isAdmin = false;
+      currentUser = matches[0];
+      enterApp();
+    } else {
+      errEl.textContent = '등록되지 않은 코드예요. 다시 확인해주세요.';
+    }
+  } catch(e) {
+    errEl.textContent = '오류가 발생했어요. 잠시 후 다시 시도해주세요.';
+  }
+}
+
+function enterApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+
+  // Admin UI
+  const adminEls = ['home-quick-actions','history-admin-btn','companions-admin-btn','notice-admin-btn'];
+  adminEls.forEach(id => { const el = document.getElementById(id); if(el) el.style.display = isAdmin ? 'block' : 'none'; });
+  document.querySelectorAll('.admin-feature').forEach(el => el.style.display = isAdmin ? '' : 'none');
+  if (isAdmin) {
+    document.getElementById('header-admin-badge').style.display = 'inline-block';
+    document.getElementById('home-welcome-msg').textContent = '모든 기능을 사용할 수 있어요 ✨';
+    document.getElementById('viewer-notice-home').style.display = 'none';
+    document.getElementById('detail-edit-btn').style.display = 'inline-flex';
+    document.getElementById('notice-detail-edit-btn').style.display = 'inline-flex';
+  } else {
+    document.getElementById('viewer-notice-home').style.display = 'block';
+    document.getElementById('home-welcome-msg').textContent = `${currentUser.name}님, 환영해요! 👋`;
+  }
+  loadAll();
+}
+
+// ═══════ LOAD ALL ═══════
+async function loadAll() {
+  await Promise.all([loadCompanions(), loadRounds(), loadNotices()]);
+}
+
+// ═══════ NOTICES ═══════
+async function loadNotices() {
+  notices = await sb('GET', 'notices', null, '?order=created_at.desc').catch(() => []);
+  renderNotices();
+}
+
+function renderNotices() {
+  renderNoticeList('home-notices-list', notices.slice(0,3));
+  renderNoticeList('all-notices-list', notices);
+}
+
+function renderNoticeList(elId, list) {
+  const el = document.getElementById(elId);
+  if (!list.length) { el.innerHTML = '<div class="empty-state"><div class="icon">📢</div>공지사항이 없어요</div>'; return; }
+  el.innerHTML = list.map(n => `
+    <div class="notice-item" onclick="showNoticeDetail('${n.id}')">
+      <div class="notice-title">
+        ${n.is_important ? '<span class="notice-new">NEW</span>' : ''}
+        ${escHtml(n.title)}
+        ${isAdmin ? `<span style="margin-left:auto;display:flex;gap:4px;">
+          <button class="btn-icon" onclick="event.stopPropagation();editNotice('${n.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+          <button class="btn-icon" style="color:var(--danger);border-color:#FEB2B2;" onclick="event.stopPropagation();confirmDelete('notices','${n.id}','이 공지를 삭제할까요?')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
+        </span>` : ''}
+      </div>
+      <div class="notice-meta">${formatDateKr(n.created_at)}</div>
+      <div class="notice-preview">${escHtml(n.content)}</div>
+    </div>`).join('');
+}
+
+function showNoticeDetail(id) {
+  const n = notices.find(x => x.id === id);
+  if (!n) return;
+  currentDetailNoticeId = id;
+  document.getElementById('notice-detail-content').innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+      ${n.is_important ? '<span class="notice-new">NEW</span>' : ''}
+      <h2 style="margin:0;">${escHtml(n.title)}</h2>
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">${formatDateKr(n.created_at)}</div>
+    <div style="font-size:15px;line-height:1.8;white-space:pre-wrap;">${escHtml(n.content)}</div>`;
+  openModal('modal-notice-detail');
+}
+
+function editNoticeFromDetail() { closeModal('modal-notice-detail'); editNotice(currentDetailNoticeId); }
+
+function editNotice(id) {
+  const n = notices.find(x => x.id === id);
+  if (!n) return;
+  document.getElementById('notice-modal-title').textContent = '공지 수정';
+  document.getElementById('edit-notice-id').value = id;
+  document.getElementById('notice-title-input').value = n.title;
+  document.getElementById('notice-content-input').value = n.content;
+  document.getElementById('notice-important').checked = n.is_important;
+  openModal('modal-add-notice');
+}
+
+async function saveNotice() {
+  if (!isAdmin) return;
+  const id = document.getElementById('edit-notice-id').value;
+  const title = document.getElementById('notice-title-input').value.trim();
+  const content = document.getElementById('notice-content-input').value.trim();
+  const isImportant = document.getElementById('notice-important').checked;
+  if (!title || !content) { alert('제목과 내용을 입력해주세요'); return; }
+  const payload = { title, content, is_important: isImportant };
+  if (id) await sb('PATCH', 'notices', payload, `?id=eq.${id}`);
+  else await sb('POST', 'notices', payload);
+  document.getElementById('edit-notice-id').value = '';
+  document.getElementById('notice-modal-title').textContent = '공지 작성';
+  closeModal('modal-add-notice');
+  await loadNotices();
+}
+
+// ═══════ COMPANIONS ═══════
+async function loadCompanions() {
+  companions = await sb('GET', 'companions', null, '?order=name.asc').catch(() => []);
+  renderCompanionsList();
+  renderPlanCompanionsGrid();
+}
+
+function getInitials(name) { return name ? name.slice(0,2) : '?'; }
+
+function getAvgScore(cId) {
+  const s = roundCompanions.filter(rc => rc.companion_id === cId && rc.score).map(rc => rc.score);
+  return s.length ? Math.round(s.reduce((a,b)=>a+b,0)/s.length) : null;
+}
+
+function renderCompanionsList() {
+  const el = document.getElementById('companions-list');
+  if (!companions.length) { el.innerHTML = '<div class="empty-state"><div class="icon">👥</div>등록된 동반자가 없어요</div>'; return; }
+  el.innerHTML = companions.map(c => {
+    const avg = getAvgScore(c.id);
+    const cnt = roundCompanions.filter(rc => rc.companion_id === c.id).length;
+    const actions = isAdmin ? `<div style="display:flex;gap:6px;margin-left:auto;">
+      <button class="btn-icon" onclick="editCompanion('${c.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+      <button class="btn-icon" style="color:var(--danger);border-color:#FEB2B2;" onclick="confirmDelete('companions','${c.id}','${escHtml(c.name)}님을 삭제할까요?')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
+    </div>` : '';
+    return `<div class="companion-row">
+      <div class="avatar-lg">${getInitials(c.name)}</div>
+      <div class="info"><h3>${escHtml(c.name)}</h3><p>📱 ****-${c.phone_last4||'----'} &nbsp;·&nbsp; ${cnt}회 라운딩</p></div>
+      ${avg ? `<div class="score-pill">${avg}타</div>` : '<div class="score-pill" style="background:#f0f0f0;color:#999;">-</div>'}
+      ${actions}
+    </div>`;
+  }).join('');
+}
+
+function editCompanion(id) {
+  const c = companions.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('companion-modal-title').textContent = '동반자 수정';
+  document.getElementById('edit-companion-id').value = id;
+  document.getElementById('new-companion-name').value = c.name;
+  document.getElementById('new-companion-phone').value = c.phone_last4 || '';
+  openModal('modal-add-companion');
+}
+
+async function saveCompanion() {
+  if (!isAdmin) return;
+  const id = document.getElementById('edit-companion-id').value;
+  const name = document.getElementById('new-companion-name').value.trim();
+  const phone = document.getElementById('new-companion-phone').value.trim();
+  if (!name) { alert('이름을 입력해주세요'); return; }
+  const payload = { name, phone_last4: phone || null };
+  if (id) await sb('PATCH', 'companions', payload, `?id=eq.${id}`);
+  else await sb('POST', 'companions', payload);
+  document.getElementById('edit-companion-id').value = '';
+  document.getElementById('companion-modal-title').textContent = '새 동반자 추가';
+  closeModal('modal-add-companion');
+  await loadCompanions();
+}
+
+function renderPlanCompanionsGrid() {
+  const el = document.getElementById('plan-companions-grid');
+  if (!companions.length) { el.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">동반자 탭에서 먼저 추가해주세요</div>'; return; }
+  el.innerHTML = companions.map(c => {
+    const avg = getAvgScore(c.id);
+    const sel = selectedPlanCompanions.has(c.id);
+    return `<div class="companion-chip ${sel?'selected':''}" onclick="togglePlanCompanion('${c.id}',this)">
+      <div class="chip-avatar">${getInitials(c.name)}</div>
+      ${escHtml(c.name)}${avg?` <span style="font-size:11px;opacity:0.7;">(${avg}타)</span>`:''}
+    </div>`;
+  }).join('');
+  updateSelectedCount();
+}
+
+function togglePlanCompanion(id, el) {
+  selectedPlanCompanions.has(id) ? selectedPlanCompanions.delete(id) : selectedPlanCompanions.add(id);
+  el.classList.toggle('selected');
+  updateSelectedCount();
+}
+function updateSelectedCount() { document.getElementById('selected-count').textContent = selectedPlanCompanions.size + '명 선택'; }
+
+// ═══════ ROUNDS ═══════
+async function loadRounds() {
+  rounds = await sb('GET', 'rounds', null, '?order=played_at.desc').catch(() => []);
+  roundCompanions = await sb('GET', 'round_companions', null, '?select=*,companions(id,name,phone_last4)').catch(() => []);
+  renderRecentRounds();
+  renderAllRounds();
+  renderCompanionsList();
+}
+
+function getRoundCompanions(rId) { return roundCompanions.filter(rc => rc.round_id === rId); }
+
+function formatDate(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00');
+  const m = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+  return { day: d.getDate(), month: m[d.getMonth()], year: d.getFullYear() };
+}
+function formatDateKr(iso) {
+  const d = new Date(iso);
+  return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`;
+}
+
+function renderRecentRounds() {
+  const el = document.getElementById('recent-rounds-list');
+  const list = rounds.slice(0,5);
+  if (!list.length) { el.innerHTML = '<div class="empty-state"><div class="icon">🏌️</div>아직 기록된 라운딩이 없어요</div>'; return; }
+  el.innerHTML = list.map(r => roundItemHTML(r)).join('');
+}
+function renderAllRounds() {
+  const el = document.getElementById('all-rounds-list');
+  if (!rounds.length) { el.innerHTML = '<div class="empty-state"><div class="icon">🏌️</div>아직 기록이 없어요</div>'; return; }
+  el.innerHTML = rounds.map(r => roundItemHTML(r)).join('');
+}
+
+function roundItemHTML(r) {
+  const rcs = getRoundCompanions(r.id);
+  const scores = rcs.map(rc=>rc.score).filter(Boolean);
+  const minScore = scores.length ? Math.min(...scores) : null;
+  const names = rcs.map(rc=>rc.companions?.name||'').filter(Boolean).join(', ');
+  const d = formatDate(r.played_at);
+  const adminBtns = isAdmin ? `<div class="item-actions" onclick="event.stopPropagation()">
+    <button class="btn-icon" onclick="editRound('${r.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+    <button class="btn-icon" style="color:var(--danger);border-color:#FEB2B2;" onclick="confirmDelete('rounds','${r.id}','이 라운딩 기록을 삭제할까요?')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
+  </div>` : '';
+  return `<div class="round-item" onclick="showRoundDetail('${r.id}')" style="cursor:pointer;">
+    <div class="round-date-box"><div class="day">${d.day}</div><div class="month">${d.month}</div></div>
+    <div class="round-info" style="flex:1;min-width:0;">
+      <h3>${escHtml(r.course_name)}</h3>
+      <p>${escHtml(names)||'동반자 없음'}</p>
+    </div>
+    <div class="round-score">
+      ${minScore?`<div class="score-num">${minScore}</div><div class="score-label">최저타</div>`:'<div style="font-size:12px;color:var(--text-muted);">-</div>'}
+    </div>
+    ${adminBtns}
+  </div>`;
+}
+
+function showRoundDetail(roundId) {
+  const r = rounds.find(x => x.id === roundId);
+  if (!r) return;
+  currentDetailRoundId = roundId;
+  const rcs = getRoundCompanions(roundId);
+  const d = formatDate(r.played_at);
+  let html = `<h2>${escHtml(r.course_name)}</h2>
+    <div style="color:var(--text-muted);font-size:13px;margin-bottom:16px;">${d.year}년 ${d.month} ${d.day}일</div>`;
+  if (r.memo) html += `<div style="background:var(--green-pale);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:13px;color:var(--green);">📝 ${escHtml(r.memo)}</div>`;
+  if (rcs.length) {
+    html += `<div class="form-label" style="margin-bottom:10px;">동반자 &amp; 스코어</div>`;
+    html += rcs.map(rc=>`<div class="companion-row">
+      <div class="avatar-lg">${getInitials(rc.companions?.name||'?')}</div>
+      <div class="info"><h3>${escHtml(rc.companions?.name||'알 수 없음')}</h3><p>📱 ****-${rc.companions?.phone_last4||'----'}</p></div>
+      ${rc.score?`<div class="score-pill">${rc.score}타</div>`:''}
+    </div>`).join('');
+  }
+  document.getElementById('round-detail-content').innerHTML = html;
+  openModal('modal-round-detail');
+}
+
+function editRoundFromDetail() { closeModal('modal-round-detail'); editRound(currentDetailRoundId); }
+
+function editRound(id) {
+  const r = rounds.find(x => x.id === id);
+  if (!r) return;
+  document.getElementById('round-modal-title').textContent = '라운딩 수정';
+  document.getElementById('edit-round-id').value = id;
+  document.getElementById('round-date').value = r.played_at;
+  document.getElementById('round-course').value = r.course_name;
+  document.getElementById('round-memo').value = r.memo || '';
+  renderRoundCompanionsSelect(id);
+  openModal('modal-add-round');
+}
+
+function renderRoundCompanionsSelect(editingRoundId = null) {
+  const el = document.getElementById('round-companions-select');
+  if (!companions.length) { el.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">동반자를 먼저 등록해주세요</div>'; return; }
+  const existingRCs = editingRoundId ? getRoundCompanions(editingRoundId) : [];
+  el.innerHTML = companions.map(c => {
+    const existRC = existingRCs.find(rc => rc.companion_id === c.id);
+    return `<div class="score-input-row">
+      <input type="checkbox" id="rc-${c.id}" ${existRC?'checked':''} style="width:18px;height:18px;accent-color:var(--green);">
+      <label for="rc-${c.id}" class="name" style="cursor:pointer;">${escHtml(c.name)}</label>
+      <input type="number" placeholder="타수" min="60" max="200" class="rc-score" data-companion-id="${c.id}" value="${existRC?.score||''}">
+    </div>`;
+  }).join('');
+}
+
+async function saveRound() {
+  if (!isAdmin) return;
+  const editId = document.getElementById('edit-round-id').value;
+  const date = document.getElementById('round-date').value;
+  const course = document.getElementById('round-course').value.trim();
+  const memo = document.getElementById('round-memo').value.trim();
+  if (!date || !course) { alert('날짜와 골프장 이름을 입력해주세요'); return; }
+  const btn = document.getElementById('save-round-btn');
+  btn.innerHTML = '<div class="loading-spinner"></div>'; btn.disabled = true;
+  try {
+    if (editId) {
+      await sb('PATCH', 'rounds', { played_at: date, course_name: course, memo: memo||null }, `?id=eq.${editId}`);
+      await sb('DELETE', 'round_companions', null, `?round_id=eq.${editId}`);
+      const cbs = document.querySelectorAll('#round-companions-select input[type=checkbox]:checked');
+      for (const cb of cbs) {
+        const cId = cb.id.replace('rc-','');
+        const si = document.querySelector(`.rc-score[data-companion-id="${cId}"]`);
+        await sb('POST', 'round_companions', { round_id: editId, companion_id: cId, score: si?.value?parseInt(si.value):null });
+      }
+    } else {
+      const [nr] = await sb('POST', 'rounds', { played_at: date, course_name: course, memo: memo||null });
+      const cbs = document.querySelectorAll('#round-companions-select input[type=checkbox]:checked');
+      for (const cb of cbs) {
+        const cId = cb.id.replace('rc-','');
+        const si = document.querySelector(`.rc-score[data-companion-id="${cId}"]`);
+        await sb('POST', 'round_companions', { round_id: nr.id, companion_id: cId, score: si?.value?parseInt(si.value):null });
+      }
+    }
+    document.getElementById('edit-round-id').value = '';
+    document.getElementById('round-modal-title').textContent = '라운딩 기록 추가';
+    document.getElementById('round-course').value = '';
+    document.getElementById('round-memo').value = '';
+    closeModal('modal-add-round');
+    await loadRounds();
+  } catch(e) { alert('저장 실패: '+e.message); }
+  finally { btn.innerHTML = '저장하기'; btn.disabled = false; }
+}
+
+// ═══════ DELETE / CONFIRM ═══════
+let pendingDelete = null;
+function confirmDelete(table, id, msg) {
+  pendingDelete = { table, id };
+  document.getElementById('confirm-msg').textContent = msg + ' 삭제 후 복구가 불가능해요.';
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+function closeConfirm() { document.getElementById('confirm-overlay').classList.remove('open'); pendingDelete = null; }
+document.getElementById('confirm-ok-btn').addEventListener('click', async () => {
+  if (!pendingDelete) return;
+  const { table, id } = pendingDelete;
+  closeConfirm();
+  await sb('DELETE', table, null, `?id=eq.${id}`).catch(e=>alert('삭제 실패: '+e.message));
+  await loadAll();
+});
+
+// ═══════ TEAM BUILDER ═══════
+function openTeamOptions() {
+  const sel = companions.filter(c => selectedPlanCompanions.has(c.id));
+  if (sel.length < 2) { alert('동반자를 2명 이상 선택해주세요'); return; }
+  document.getElementById('team-options-count').textContent = sel.length;
+  openModal('modal-team-options');
+}
+
+function buildTeams(mode = 'skill') {
+  const sel = companions.filter(c => selectedPlanCompanions.has(c.id));
+  if (sel.length < 2) { alert('동반자를 2명 이상 선택해주세요'); return; }
+
+  let ordered;
+  if (mode === 'random') {
+    // Fisher-Yates shuffle
+    ordered = [...sel];
+    for (let i = ordered.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [ordered[i], ordered[j]] = [ordered[j], ordered[i]];
+    }
+    document.getElementById('team-result-label').textContent = '랜덤 팀 구성 🎲';
+  } else {
+    // skill: sort by avg score ascending (lower = better), balance across teams
+    const withScore = sel.map(c => ({...c, avg: getAvgScore(c.id) || 90}));
+    withScore.sort((a, b) => a.avg - b.avg);
+    // Snake-draft into teams of 4 for balanced skill
+    const numTeams = Math.ceil(withScore.length / 4);
+    const teamArrays = Array.from({length: numTeams}, () => []);
+    withScore.forEach((player, i) => {
+      const teamIdx = i % numTeams;
+      teamArrays[teamIdx].push(player);
+    });
+    ordered = teamArrays.flat();
+    document.getElementById('team-result-label').textContent = '실력 균형 팀 구성 🎯';
+  }
+
+  const size = 4;
+  const teams = [];
+  for (let i = 0; i < ordered.length; i += size) teams.push(ordered.slice(i, i + size));
+
+  document.getElementById('team-cards-container').innerHTML = teams.map((team, idx) => {
+    const withAvg = team.map(c => ({...c, avg: getAvgScore(c.id) || null}));
+    const scored = withAvg.filter(c => c.avg);
+    const avgStr = scored.length ? Math.round(scored.reduce((a,c) => a + c.avg, 0) / scored.length) + '타' : '-';
+    const modeIcon = mode === 'random' ? '🎲' : '🎯';
+    return `<div class="team-card">
+      <h3>${modeIcon} ${idx+1}조 &nbsp; 평균 ${avgStr}</h3>
+      <div class="team-members">${withAvg.map(c =>
+        `<div class="team-member">${escHtml(c.name)}${c.avg ? ` (${c.avg}타)` : ''}</div>`
+      ).join('')}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('team-result').style.display = 'block';
+  document.getElementById('team-result').scrollIntoView({behavior: 'smooth'});
+}
+
+async function savePlan() {
+  const date = document.getElementById('plan-date').value;
+  const course = document.getElementById('plan-course').value.trim();
+  if (!date || !course) { alert('날짜와 골프장을 입력해주세요'); return; }
+  alert('계획이 메모됐어요! 라운딩 후 기록 탭에서 결과를 입력해주세요 ⛳');
+}
+
+// ═══════ AI CHAT (Claude API) ═══════
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  appendMsg('user', text);
+  chatHistory.push({role:'user', content: text});
+  const typing = appendTyping();
+  try {
+    const sys = '당신은 "임&임LOVE 골프 그리고 부추삼겹살" 모임의 전용 AI 골프 상담사입니다. 골프 규칙, 스코어 분석, 코스 추천, 스윙 팁, 에티켓 등을 친절하고 재미있게 한국어로 답변해주세요. 답변은 3-5문장으로 간결하게 해주세요.';
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': '',
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 512,
+        system: sys,
+        messages: chatHistory
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || '죄송해요, 잠시 후 다시 시도해주세요.';
+    typing.remove();
+    appendMsg('bot', reply);
+    chatHistory.push({role:'assistant', content: reply});
+  } catch(e) {
+    typing.remove();
+    appendMsg('bot', '연결에 문제가 생겼어요. 잠시 후 다시 시도해주세요.');
+  }
+}
+
+function appendMsg(role, text) {
+  const c = document.getElementById('chat-messages');
+  const now = new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+  const el = document.createElement('div'); el.className = `msg ${role}`;
+  el.innerHTML = `<div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div><div class="msg-time">${now}</div>`;
+  c.appendChild(el); c.scrollTop = c.scrollHeight; return el;
+}
+
+function appendTyping() {
+  const c = document.getElementById('chat-messages');
+  const el = document.createElement('div'); el.className = 'msg bot';
+  el.innerHTML = `<div class="msg-bubble" style="padding:10px 16px;"><span class="typing"><span></span><span></span><span></span></span></div>`;
+  c.appendChild(el); c.scrollTop = c.scrollHeight; return el;
+}
+
+// ═══════ NAV / MODAL ═══════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const m = {
+    'page-home':'nav-home','page-notice':'nav-notice','page-history':'nav-history',
+    'page-plan':'nav-plan','page-companions':'nav-companions','page-chat':'nav-chat'
+  };
+  if (m[id]) document.getElementById(m[id]).classList.add('active');
+  if (id==='page-chat') setTimeout(()=>{const x=document.getElementById('chat-messages');x.scrollTop=x.scrollHeight;},100);
+}
+
+function openModal(id) {
+  if (id==='modal-add-round' && !document.getElementById('edit-round-id').value) {
+    document.getElementById('round-date').value = new Date().toISOString().split('T')[0];
+    renderRoundCompanionsSelect();
+  }
+  if (id==='modal-add-companion' && !document.getElementById('edit-companion-id').value) {
+    document.getElementById('new-companion-name').value='';
+    document.getElementById('new-companion-phone').value='';
+  }
+  if (id==='modal-add-notice' && !document.getElementById('edit-notice-id').value) {
+    document.getElementById('notice-title-input').value='';
+    document.getElementById('notice-content-input').value='';
+    document.getElementById('notice-important').checked=false;
+  }
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  if (id==='modal-add-round') document.getElementById('edit-round-id').value='';
+  if (id==='modal-add-companion') document.getElementById('edit-companion-id').value='';
+  if (id==='modal-add-notice') document.getElementById('edit-notice-id').value='';
+}
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+// ═══════ UTIL ═══════
+function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ═══════ NOTICES TABLE CHECK ═══════
+// Create notices table if not exists - using SQL via RPC won't work from client
+// Instead we handle 404s gracefully (notices array stays empty)
+
+// ═══════ INIT ═══════
+document.getElementById('plan-date').value = new Date().toISOString().split('T')[0];
+document.getElementById('pin-input').focus();
+</script>
+<!-- TEAM OPTIONS MODAL -->
+<div class="modal-overlay" id="modal-team-options">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2>팀 구성 방식 선택 🏌️</h2>
+    <p style="font-size:14px;color:var(--text-muted);margin-bottom:20px;line-height:1.6;">선택한 <strong id="team-options-count">0</strong>명의 동반자를 어떻게 팀으로 나눌까요?</p>
+
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <button class="btn" onclick="buildTeams('skill'); closeModal('modal-team-options');" style="background:linear-gradient(135deg,#2D6A4F,#40916C);color:white;padding:18px 20px;border-radius:16px;text-align:left;flex-direction:column;align-items:flex-start;gap:4px;height:auto;">
+        <div style="font-size:18px;margin-bottom:2px;">🎯 실력으로 구성하기</div>
+        <div style="font-size:12px;opacity:0.85;">평균 타수 기준으로 실력이 비슷한 멤버끼리 팀을 구성해요</div>
+      </button>
+      <button class="btn" onclick="buildTeams('random'); closeModal('modal-team-options');" style="background:linear-gradient(135deg,#B7941D,#F4D06F);color:white;padding:18px 20px;border-radius:16px;text-align:left;flex-direction:column;align-items:flex-start;gap:4px;height:auto;">
+        <div style="font-size:18px;margin-bottom:2px;">🎲 랜덤으로 구성하기</div>
+        <div style="font-size:12px;opacity:0.9;">무작위로 팀을 섞어서 색다른 조합으로 즐겨요!</div>
+      </button>
+    </div>
+    <div style="margin-top:16px;">
+      <button class="btn btn-outline" style="width:100%;" onclick="closeModal('modal-team-options')">취소</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
